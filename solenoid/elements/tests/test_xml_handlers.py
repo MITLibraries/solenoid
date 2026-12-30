@@ -131,3 +131,30 @@ def test_parse_paper_xml(publication_xml):
         "Volume": "95",
         "Issue": "",
     }
+
+
+def test_parse_author_pubs_xml_waiver_must_be_only_exception():
+    def publication(pub_id, *types):
+        exceptions = "".join(
+            f"<api:oa-policy-exception><api:type>{kind}</api:type>"
+            "</api:oa-policy-exception>"
+            for kind in types
+        )
+        return (
+            f'<entry><api:object category="publication" type-id="3" id="{pub_id}">'
+            f'<api:field name="title"><api:text>{pub_id}</api:text></api:field>'
+            f"{exceptions}</api:object></entry>"
+        )
+
+    xml = (
+        '<feed xmlns="http://www.w3.org/2005/Atom" '
+        'xmlns:api="http://www.symplectic.co.uk/publications/api">'
+        + publication("none")
+        + publication("waiver", "Waiver")
+        + publication("other", "Opt out")
+        + publication("mixed", "Waiver", "Opt out")
+        + publication("reversed", "Opt out", "Waiver")
+        + "</feed>"
+    )
+    results = parse_author_pubs_xml(iter([xml]), {})
+    assert [pub["id"] for pub in results] == ["none", "waiver"]
