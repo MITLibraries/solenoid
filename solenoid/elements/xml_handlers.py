@@ -124,13 +124,11 @@ def parse_author_pubs_xml(xml_gen: Generator, author_data: dict) -> list:
                 continue
             # Paper does not have any OA policy exceptions, except for "Waiver"
             # which we do request
-            if entry.find(".//api:oa-policy-exception", NS):
-                exceptions = [
-                    e.text
-                    for e in entry.findall(".//api:oa-policy-exception/api:type", NS)
-                ]
-                if "Waiver" not in exceptions:
-                    continue
+            exceptions = entry.findall(".//api:oa-policy-exception", NS)
+            if any(
+                e.findtext("api:type", namespaces=NS) != "Waiver" for e in exceptions
+            ):
+                continue
             # If paper has a manual entry record in Elements, none of the
             # following fields are true
             if entry.find(".//api:record[@source-name='manual']", NS):
